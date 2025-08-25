@@ -47,7 +47,7 @@ FluVaccinePredictor/
 🛠️ Installation & Running Locally
 
 1. Clone the repo:
-   git clone https://github.com/Aatifism/flu-vaccine-predictor.git
+   git clone https://github.com/Aatifism/flu-vaccine-prediction
    cd flu-vaccine-predictor
 
 2. Install the dependencies:
