@@ -70,11 +70,6 @@ The app allows input for:
 - chronic_med_condition, health_worker, health_insurance, behavioral_antiviral_meds, and more
 
 --------------------------------------------------
-📸 Screenshots
-
-(Include screenshots here if available)
-
---------------------------------------------------
 📜 License
 
 This project is open-source and available under the MIT License.
