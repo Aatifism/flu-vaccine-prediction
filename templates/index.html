@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Flu Vaccine Predictor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="container">
+    <h1>🧬 Flu Vaccine Prediction</h1>
+    <form method="POST" action="/predict">
+
+   
+    {% set binary = ['behavioral_antiviral_meds', 'behavioral_avoidance', 'behavioral_face_mask',
+                     'behavioral_wash_hands', 'behavioral_large_gatherings', 'behavioral_outside_home',
+                     'behavioral_touch_face', 'doctor_recc_h1n1', 'doctor_recc_seasonal',
+                     'chronic_med_condition', 'child_under_6_months', 'health_worker',
+                     'health_insurance'] %}
+
+    {% set ordinal_3 = ['h1n1_concern', 'h1n1_knowledge'] %}
+    {% set ordinal_5 = ['opinion_h1n1_vacc_effective', 'opinion_h1n1_risk', 'opinion_h1n1_sick_from_vacc',
+                        'opinion_seas_vacc_effective', 'opinion_seas_risk', 'opinion_seas_sick_from_vacc'] %}
+
+    {% set numeric = ['household_adults', 'household_children'] %}
+
+    {% set defaults = {
+        'h1n1_concern': '3',
+        'h1n1_knowledge': '2',
+        'behavioral_antiviral_meds': '1',
+        'behavioral_avoidance': '1',
+        'behavioral_face_mask': '1',
+        'behavioral_wash_hands': '1',
+        'behavioral_large_gatherings': '1',
+        'behavioral_outside_home': '1',
+        'behavioral_touch_face': '0',
+        'doctor_recc_h1n1': '1',
+        'doctor_recc_seasonal': '1',
+        'chronic_med_condition': '1',
+        'child_under_6_months': '1',
+        'health_worker': '1',
+        'health_insurance': '1',
+        'opinion_h1n1_vacc_effective': '5',
+        'opinion_h1n1_risk': '5',
+        'opinion_h1n1_sick_from_vacc': '1',
+        'opinion_seas_vacc_effective': '5',
+        'opinion_seas_risk': '5',
+        'opinion_seas_sick_from_vacc': '1',
+        'age_group': '65+ Years',
+        'education': 'College Graduate',
+        'race': 'White',
+        'sex': 'Female',
+        'income_poverty': '> $75,000',
+        'marital_status': 'Married',
+        'rent_or_own': 'Own',
+        'employment_status': 'Employed',
+        'hhs_geo_region': 'bhuqouqj',
+        'census_msa': 'MSA, Principal City',
+        'household_adults': '2',
+        'household_children': '1',
+        'employment_industry': 'pxhfyyij',
+        'employment_occupation': 'xtkaffoo'
+    } %}
+
+    {% set column_names = [
+        'h1n1_concern', 'h1n1_knowledge', 'behavioral_antiviral_meds',
+        'behavioral_avoidance', 'behavioral_face_mask', 'behavioral_wash_hands',
+        'behavioral_large_gatherings', 'behavioral_outside_home', 'behavioral_touch_face',
+        'doctor_recc_h1n1', 'doctor_recc_seasonal', 'chronic_med_condition',
+        'child_under_6_months', 'health_worker', 'health_insurance',
+        'opinion_h1n1_vacc_effective', 'opinion_h1n1_risk', 'opinion_h1n1_sick_from_vacc',
+        'opinion_seas_vacc_effective', 'opinion_seas_risk', 'opinion_seas_sick_from_vacc',
+        'age_group', 'education', 'race', 'sex', 'income_poverty',
+        'marital_status', 'rent_or_own', 'employment_status', 'hhs_geo_region',
+        'census_msa', 'household_adults', 'household_children',
+        'employment_industry', 'employment_occupation'
+    ] %}
+
+    {% for col in column_names %}
+        <div class="form-group">
+            <label for="{{ col }}">{{ col.replace('_', ' ').capitalize() }}:</label>
+            <select name="{{ col }}">
+                {% if col in binary %}
+                    {% for val in [0, 1] %}
+                        <option value="{{ val }}" {% if defaults[col] == val|string %}selected{% endif %}>
+                            {{ 'Yes' if val==1 else 'No' }} ({{ val }})
+                        </option>
+                    {% endfor %}
+                {% elif col in ordinal_3 %}
+                    {% for val in [0, 1, 2, 3] %}
+                        <option value="{{ val }}" {% if defaults[col] == val|string %}selected{% endif %}>
+                            {{ val }} - {{ ['Not at all', 'Not very', 'Somewhat', 'Very'][val] }}
+                        </option>
+                    {% endfor %}
+                {% elif col in ordinal_5 %}
+                    {% for val in [1, 2, 3, 4, 5] %}
+                        <option value="{{ val }}" {% if defaults[col] == val|string %}selected{% endif %}>{{ val }}</option>
+                    {% endfor %}
+                {% elif col in numeric %}
+                    {% for val in [0, 1, 2, 3] %}
+                        <option value="{{ val }}" {% if defaults[col] == val|string %}selected{% endif %}>{{ val }}</option>
+                    {% endfor %}
+                {% elif col == 'age_group' %}
+                    {% for val in ['18 - 34 Years', '35 - 44 Years', '45 - 54 Years', '55 - 64 Years', '65+ Years'] %}
+                        <option value="{{ val }}" {% if defaults[col] == val %}selected{% endif %}>{{ val }}</option>
+                    {% endfor %}
+                {% elif col == 'education' %}
+                    {% for val in ['< 12 Years', '12 Years', 'Some College', 'College Graduate'] %}
+                        <option value="{{ val }}" {% if defaults[col] == val %}selected{% endif %}>{{ val }}</option>
+                    {% endfor %}
+                {% elif col == 'race' %}
+                    {% for val in ['White', 'Black', 'Hispanic', 'Other or Multiple'] %}
+                        <option value="{{ val }}" {% if defaults[col] == val %}selected{% endif %}>{{ val }}</option>
+                    {% endfor %}
+                {% elif col == 'sex' %}
+                    {% for val in ['Male', 'Female'] %}
+                        <option value="{{ val }}" {% if defaults[col] == val %}selected{% endif %}>{{ val }}</option>
+                    {% endfor %}
+                {% elif col == 'income_poverty' %}
+                    {% for val in ['Below Poverty', '<= $75,000, Above Poverty', '> $75,000'] %}
+                        <option value="{{ val }}" {% if defaults[col] == val %}selected{% endif %}>{{ val }}</option>
+                    {% endfor %}
+                {% elif col == 'marital_status' %}
+                    {% for val in ['Not Married', 'Married'] %}
+                        <option value="{{ val }}" {% if defaults[col] == val %}selected{% endif %}>{{ val }}</option>
+                    {% endfor %}
+                {% elif col == 'rent_or_own' %}
+                    {% for val in ['Own', 'Rent'] %}
+                        <option value="{{ val }}" {% if defaults[col] == val %}selected{% endif %}>{{ val }}</option>
+                    {% endfor %}
+                {% elif col == 'employment_status' %}
+                    {% for val in ['Employed', 'Not in Labor Force', 'Unemployed'] %}
+                        <option value="{{ val }}" {% if defaults[col] == val %}selected{% endif %}>{{ val }}</option>
+                    {% endfor %}
+                {% elif col == 'hhs_geo_region' %}
+                    {% for val in ['oxchjgsf', 'bhuqouqj', 'qufhixun', 'lrircsnp', 'atmpeygn', 'fpwskwrf', 'sabqnanm', 'dqpwygqj', 'kbazzjca'] %}
+                        <option value="{{ val }}" {% if defaults[col] == val %}selected{% endif %}>{{ val }}</option>
+                    {% endfor %}
+                {% elif col == 'census_msa' %}
+                    {% for val in ['Non-MSA', 'MSA, Not Principal City', 'MSA, Principal City'] %}
+                        <option value="{{ val }}" {% if defaults[col] == val %}selected{% endif %}>{{ val }}</option>
+                    {% endfor %}
+                {% elif col == 'employment_industry' %}
+                    {% for val in ['', 'pxhfyyij', 'wsnmleff', 'ixemcwee', 'cfqqtusy', 'nduyfdeo', 'mcubkhph', 'xicduogh', 'mhpxmraz', 'other'] %}
+                        <option value="{{ val }}" {% if defaults[col] == val %}selected{% endif %}>
+                            {{ '-- None --' if val == '' else val }}
+                        </option>
+                    {% endfor %}
+                {% elif col == 'employment_occupation' %}
+                    {% for val in ['', 'xtkaffoo', 'emcorrwb', 'xgwztkwe', 'cmhcxjea', 'hfxkjkmi', 'other'] %}
+                        <option value="{{ val }}" {% if defaults[col] == val %}selected{% endif %}>
+                            {{ '-- None --' if val == '' else val }}
+                        </option>
+                    {% endfor %}
+                {% endif %}
+            </select>
+        </div>
+    {% endfor %}
+
+    <button type="submit">🔍 Predict</button>
+</form>
+
+
+
+</div>
+</body>
+</html>
